@@ -1,10 +1,11 @@
-import { locales, type Locale } from "./i18n/routing";
+import { legacyLocales, type Locale } from "./i18n/routing";
 import { translator } from "./i18n";
 type Text = readonly [string, string, string, string, string];
 export function localized(locale: Locale, values: Text) {
   // Keep the original editorial tuples; Chinese shares the central dictionary.
   if (locale === "zh") return translator(locale)(values[0]);
-  return values[locales.indexOf(locale)];
+  const index = (legacyLocales as readonly string[]).indexOf(locale);
+  return values[index < 0 ? 1 : index];
 }
 export function seoCopy(locale: Locale) {
   const l = (values: Text) => localized(locale, values);

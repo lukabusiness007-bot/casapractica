@@ -1,3 +1,5 @@
+import { carpetOnly } from "@/lib/public-offer";
+import { CarpetInfoPage } from "@/components/carpet-page";
 import { getLocale } from "@/lib/i18n/server";
 import { seoCopy } from "@/lib/seo-copy";
 import { businessDetails } from "@/lib/business";
@@ -7,6 +9,7 @@ import { BusinessContact } from "@/components/business-contact";
 import { ViewEvent } from "@/components/analytics-consent";
 import Link from "@/components/localized-link";
 export default async function About() {
+  if (carpetOnly) return <CarpetInfoPage kind="about" />;
   const copy = seoCopy(await getLocale());
   const business = businessDetails();
   return (

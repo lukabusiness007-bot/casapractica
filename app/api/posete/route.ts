@@ -1,3 +1,4 @@
+import { isVisibleService } from "@/lib/public-offer";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { assertOrigin, failure, requireUser, HttpError } from "@/lib/http";
@@ -52,7 +53,7 @@ export async function POST(req: Request) {
     if (
       !request ||
       (input.action === "repeat" &&
-        (!service?.active || !isPublishedService(service)))
+        (!service?.active || !isPublishedService(service) || !isVisibleService(service)))
     )
       throw new HttpError(404, "Poseta nije dostupna.");
     if (input.action === "repeat") {

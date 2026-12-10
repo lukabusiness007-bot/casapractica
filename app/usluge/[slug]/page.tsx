@@ -1,3 +1,6 @@
+import { carpetOnly, carpetServiceSlug } from "@/lib/public-offer";
+import { CarpetPage } from "@/components/carpet-page";
+import { carpetMetadataText } from "@/lib/carpet-site";
 import { seoCopy } from "@/lib/seo-copy";
 import { businessDetails } from "@/lib/business";
 import { ServiceAdvice } from "@/components/service-advice";
@@ -31,6 +34,12 @@ export async function generateMetadata({
   const t = await getTranslator();
 
   const { slug } = await params;
+  if (carpetOnly) {
+    if (slug !== carpetServiceSlug) notFound();
+    const locale = await getLocale();
+    const copy = carpetMetadataText(locale, `/usluge/${slug}`);
+    return pageMetadata(locale, `/usluge/${slug}`, copy.title, copy.description);
+  }
   const service = (await getServices()).find((s) => s.slug === slug);
   if (!service) notFound();
   const locale = await getLocale();
@@ -56,6 +65,10 @@ export default async function ServiceDetail({
   const t = await getTranslator();
 
   const { slug } = await params;
+  if (carpetOnly) {
+    if (slug !== carpetServiceSlug) notFound();
+    return <CarpetPage kind="service" />;
+  }
   const pestRequest = isPestService(slug);
   const extraDetails = homeServiceDetails[slug];
   const service = (await getServices()).find((s) => s.slug === slug);

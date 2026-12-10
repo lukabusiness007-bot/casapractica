@@ -8,7 +8,7 @@ import { requestSchema } from "../lib/validation";
 import { commerceSchema, commerceNote, collections } from "../lib/growth";
 import { pestAssessmentSchema, pestAssessmentFromForm } from "../lib/pest-assessment";
 import { translator } from "../lib/i18n";
-import { locales } from "../lib/i18n/routing";
+import { legacyLocales as locales } from "../lib/i18n/routing";
 import { publicLandingPath } from "../lib/attribution";
 
 const contact = { name: "Ana", phone: "+381641234567", location: "Novi Beograd" };
@@ -48,7 +48,7 @@ test("assessment summaries reach administration with server labels and cannot be
   }
 });
 
-test("DDD pages have distinct localized copy, discoverable URLs, complete scopes and an optimized asset", async () => {
+test("archived DDD copy and assets remain intact while public analytics excludes hidden URLs", async () => {
   await access("public/images/services/ddd-zastita.webp");
   for (const locale of locales) {
     const t = translator(locale);
@@ -60,9 +60,9 @@ test("DDD pages have distinct localized copy, discoverable URLs, complete scopes
       for (const source of [content.title, ...content.tasks, ...content.faq])
         if (locale !== "sr") assert.notEqual(t(source), source, `${locale}: ${source}`);
       const prefix = locale === "sr" ? "" : `/${locale}`;
-      assert.equal(publicLandingPath(`${prefix}/usluge/${service.slug}`), `${prefix}/usluge/${service.slug}`);
-      assert.equal(publicLandingPath(`${prefix}/ddd`), `${prefix}/ddd`);
-      assert.equal(publicLandingPath(`${prefix}/kolekcije/zastita-zgrade`), `${prefix}/kolekcije/zastita-zgrade`);
+      assert.equal(publicLandingPath(`${prefix}/usluge/${service.slug}`), "/");
+      assert.equal(publicLandingPath(`${prefix}/ddd`), "/");
+      assert.equal(publicLandingPath(`${prefix}/kolekcije/zastita-zgrade`), "/");
     }
   }
 });

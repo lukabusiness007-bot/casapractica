@@ -1,3 +1,4 @@
+import { isHiddenPublicPath } from "./lib/public-offer";
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { retiredSubscriptions } from "./lib/subscriptions";
@@ -5,6 +6,7 @@ import { localePath, splitLocale } from "./lib/i18n/routing";
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const { locale, path } = splitLocale(pathname);
+  if (isHiddenPublicPath(path)) return new NextResponse(null, { status: 404, headers: { "X-Robots-Tag": "noindex, nofollow" } });
   if (
     path === "/konsultacije" &&
     request.nextUrl.searchParams.get("intent") !== "plan-change" &&

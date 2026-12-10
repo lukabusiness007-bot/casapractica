@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { localePath, splitLocale, locales, languageTags, languageNames } from "../lib/i18n/routing";
-import { translator } from "../lib/i18n";
+import { dictionary, translator } from "../lib/i18n";
 import { pageMetadata, languageAlternates, absoluteUrl } from "../lib/seo";
 import { collections, upgrades } from "../lib/growth";
 import { casaPlans } from "../lib/packages";
@@ -116,7 +116,7 @@ test("all supported languages include public copy and catalog translations", () 
       /\bt\("([^"\n]+)"\)/g,
     )) {
       assert.ok(
-        match[1] in messages.en,
+        match[1] in dictionary("en"),
         `${file}: missing translation for ${match[1]}`,
       );
     }

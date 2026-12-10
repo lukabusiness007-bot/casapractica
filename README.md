@@ -1,5 +1,17 @@
 # casa practica
 
+## Servis za pranje tepiha — javna ponuda (10.12.2026)
+
+Javni sajt prikazuje samo pranje tepiha i dogovoreno preuzimanje i vraćanje. Svi ostali zapisi usluga, cenovnici, stranice, paketi i istorija ostaju sačuvani. `lib/public-offer.ts` sadrži prekidač `carpetOnly`; promena na `false` vraća prethodnu javnu ponudu. Skrivene javne stranice vraćaju 404 sa `noindex`, izostavljene su iz navigacije, sitemap-a i javne analitike. Prijem novih zahteva i ponavljanje posete odbijaju skrivene usluge, dok istorijski zahtevi ostaju dostupni u nalogu i administraciji. Za ovo sakrivanje nije potrebna promena baze.
+
+Javna ponuda ima 13 jezika: srpski (`sr`, postojeći URL-ovi bez prefiksa), engleski, španski, italijanski, francuski, nemački, ruski, turski, filipinski (`fil`), portugalski, arapski, kineski i japanski. Arapski koristi `dir="rtl"`. Novi tekstovi su u `lib/i18n/carpet-messages.json`; arhivirani rečnik ostaje sačuvan. Samo javni rečnik se prosleđuje javnim stranicama, da skrivene ponude ne ulaze u HTML. Administracija i stara istorija zadržavaju postojeće rečnike.
+
+Cene ostaju iz postojećeg cenovnika: mokro pranje 980 RSD/m², polusuvo 1.200 RSD/m² i posebno izabran transport 1.000 RSD. Procena u formularu nije potvrđena rezervacija. Javni formular ne nudi nameštaj, dušeke, druge usluge ili pakete. Ako povezani servis za zahteve nije konfigurisan, slanje je isključeno i prikazani su telefon i email za zakazivanje. Produkcijski kontakt može se zameniti kroz postojeće BUSINESS promenljive.
+
+Provera: `npm test` (45 testova), `npm run typecheck`, `NEXT_PUBLIC_SITE_URL=https://www.casapractica.rs npm run build -- --webpack` i `TEST_SITE_URL=http://localhost:3110 node --import tsx scripts/check-carpet-site.mjs`. HTTP provera obuhvata 91 javnu stranicu, 104 skrivena URL-a i 65 sitemap URL-ova. Mobilni prikaz je pregledan na 390 px za srpski, arapski i japanski; provereni su jezički meni i procena 10 m² sa transportom. Bez stvarne baze nije slat stvarni zahtev.
+
+Build je prijavio bezbednosno upozorenje za zatečenu verziju Next.js 16.4.0; nadogradnja zavisnosti nije deo ove promene.
+
 Premium platforma za usluge u domu u Beogradu. Next.js 16, React, TypeScript, Tailwind CSS, Supabase Auth/PostgreSQL i Stripe Checkout.
 
 Osnovna smernica za ceo sajt: prema poslovnom kontekstu, 90% kupaca živi u stanovima. Tekstovi, izbor istaknutih usluga i fotografije treba prvenstveno da prikazuju život u beogradskom stanu: popravke, montažu TV-a i polica, organizaciju garderobera, održavanje klime, posteljinu i svakodnevnu pomoć. Stan ne mora biti mali; koristimo primere za različite kvadrature bez pretpostavke da kupac ima dvorište, garažu ili gostinsku sobu. Sprat, lift, pristup opremi i kućni red uzimaju se u obzir pri dogovoru. Usluge za kuće ostaju u katalogu kao dopunska ponuda. Podatak od 90% je interna smernica, ne javna marketinška tvrdnja.

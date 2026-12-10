@@ -1,3 +1,5 @@
+import { carpetOnly } from "@/lib/public-offer";
+import { CarpetPage } from "@/components/carpet-page";
 import { publicPageMetadata } from "@/lib/seo";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { getServices } from "@/lib/data";
@@ -8,6 +10,7 @@ import { ArrowUpRight } from "lucide-react";
 import Image from "next/image";
 export const dynamic = "force-dynamic";
 export default async function Services({ searchParams }: { searchParams: Promise<{ potreba?: string }> }) {
+  if (carpetOnly) return <CarpetPage kind="catalog" />;
   const t = await getTranslator();
 
   const services = await getServices();

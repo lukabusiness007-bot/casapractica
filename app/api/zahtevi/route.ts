@@ -1,3 +1,4 @@
+import { carpetOnly, isVisibleService, isPublicRequestAllowed } from "@/lib/public-offer";
 import { isLocale } from "@/lib/i18n/routing";
 import { NextResponse } from "next/server";
 import { createHash } from "node:crypto";
@@ -22,6 +23,8 @@ export async function POST(req: Request) {
         "Proverite kontakt podatke i popunite obavezna polja.",
       );
     const input = parsed.data;
+    if (!isPublicRequestAllowed(input))
+      throw new HttpError(400, "Proverite izbor dopuna.");
     if (
       input.desired_at &&
       (!/^\d{4}-\d{2}-\d{2}$/.test(input.desired_at) ||
@@ -36,7 +39,7 @@ export async function POST(req: Request) {
       .eq("id", input.service_id)
       .eq("active", true)
       .single();
-    if (!storedService || !isPublishedService(storedService))
+    if (!storedService || !isPublishedService(storedService) || !isVisibleService(storedService))
       throw new HttpError(404, "Usluga nije dostupna.");
     const service = publicService(storedService);
     const ip =
@@ -92,7 +95,7 @@ export async function POST(req: Request) {
         const summary = commerceNote(
           input.commerce,
           service,
-          (available || []).filter(isPublishedService).map(publicService),
+          (available || []).filter(service => isPublishedService(service) && isVisibleService(service)).map(publicService),
         );
         record.note = [summary, record.note].filter(Boolean).join("\n\n");
       } catch {
@@ -112,7 +115,7 @@ export async function POST(req: Request) {
       try {
         record.note = packageRequestNote(
           selection,
-          (selectedServices || []).filter(isPublishedService),
+          (selectedServices || []).filter(service => isPublishedService(service) && isVisibleService(service)),
           record.note,
         );
       } catch {
@@ -153,7 +156,7 @@ export async function POST(req: Request) {
     return NextResponse.json(
       {
         reference: data.reference,
-        whatsapp: whatsappLink(
+        whatsapp: carpetOnly ? null : whatsappLink(
           process.env.WHATSAPP_NUMBER || "",
           service.name,
           data.reference,

@@ -1,3 +1,4 @@
+import { isVisibleService } from "@/lib/public-offer";
 import { growthReady } from "@/lib/data";
 import { publicPageMetadata } from "@/lib/seo";
 import { localePath } from "@/lib/i18n/routing";
@@ -215,7 +216,7 @@ export default async function Account({
                     )}
                   </p>
                 )}
-                {club && r.status !== "cancelled" && (r.status !== "completed" || (r.services?.active && isPublishedService(r.services))) && <VisitActions requestId={r.id} completed={r.status === "completed"} />}
+                {club && r.status !== "cancelled" && (r.status !== "completed" || (r.services?.active && isPublishedService(r.services) && isVisibleService(r.services))) && <VisitActions requestId={r.id} completed={r.status === "completed"} />}
                 {club && changes?.some((change) => change.request_id === r.id) && <p className="notice">{t("Tim proverava vaš zahtev za promenu. Postojeći termin važi do potvrde.")}</p>}
                 {growth && r.status === "completed" && (
                   <div className="completed-next">
@@ -247,7 +248,7 @@ export default async function Account({
                       href={
                         r.service_id === packageServiceId
                           ? "/konsultacije"
-                          : r.services?.active && isPublishedService(r.services) ? "/usluge/" + r.services.slug : "/usluge"
+                          : r.services?.active && isPublishedService(r.services) && isVisibleService(r.services) ? "/usluge/" + r.services.slug : "/usluge"
                       }
                     >
                       {t("Dogovorite narednu posetu")}

@@ -1,3 +1,5 @@
+import { carpetOnly, isHiddenPublicPath } from "./public-offer";
+import { carpetMetadataText } from "./carpet-site";
 import { seoCopy } from "./seo-copy";
 import type { Metadata } from "next";
 import { locales, languageTags, localePath, type Locale } from "./i18n/routing";
@@ -5,13 +7,20 @@ import { translator } from "./i18n";
 import { resolveSiteUrl, isPublicProductionSite } from "./site-url";
 export const siteUrl = resolveSiteUrl();
 export const productionSite = isPublicProductionSite();
-const ogLocales = {
+const ogLocales: Record<Locale, string> = {
   sr: "sr_RS",
   en: "en_GB",
   ru: "ru_RU",
   de: "de_DE",
   tr: "tr_TR",
   zh: "zh_CN",
+  es: "es_ES",
+  it: "it_IT",
+  fr: "fr_FR",
+  fil: "fil_PH",
+  pt: "pt_PT",
+  ar: "ar_AR",
+  ja: "ja_JP",
 };
 export function absoluteUrl(path: string, locale: Locale = "sr") {
   return new URL(localePath(path, locale), siteUrl).href;
@@ -33,7 +42,7 @@ export function pageMetadata(
   options: { noindex?: boolean; image?: string } = {},
 ): Metadata {
   const fullTitle = `${title} | casa practica`;
-  const image = options.image || (locale === "zh" ? "/images/hero.jpg" : "/opengraph-image");
+  const image = options.image || (carpetOnly ? "/images/services/pranje-tepiha.webp" : locale === "zh" ? "/images/hero.jpg" : "/opengraph-image");
   return {
     metadataBase: new URL(siteUrl),
     title: { absolute: fullTitle },
@@ -76,9 +85,13 @@ export function pageMetadata(
     },
   };
 }
-export const homeTitle = seoCopy("sr").homeTitle;
-export const homeDescription = seoCopy("sr").homeDescription;
+export const homeTitle = carpetOnly ? carpetMetadataText("sr", "/").title : seoCopy("sr").homeTitle;
+export const homeDescription = carpetOnly ? carpetMetadataText("sr", "/").description : seoCopy("sr").homeDescription;
 export function publicPageMetadata(locale: Locale, path: string) {
+  if (carpetOnly) {
+    const copy = carpetMetadataText(locale, path);
+    return pageMetadata(locale, path, copy.title, copy.description, { noindex: copy.noindex || isHiddenPublicPath(path) });
+  }
   const t = translator(locale);
   const copy = seoCopy(locale);
   if (path === "/kontakt")

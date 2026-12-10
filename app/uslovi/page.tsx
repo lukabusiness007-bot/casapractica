@@ -1,8 +1,11 @@
+import { carpetOnly } from "@/lib/public-offer";
+import { CarpetInfoPage } from "@/components/carpet-page";
 import { publicPageMetadata } from "@/lib/seo";
 import { businessDetails } from "@/lib/business";
 import { BusinessContact } from "@/components/business-contact";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 export default async function Terms() {
+  if (carpetOnly) return <CarpetInfoPage kind="terms" />;
   const t = await getTranslator();
   const business = businessDetails();
 

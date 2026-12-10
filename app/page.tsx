@@ -1,3 +1,5 @@
+import { carpetOnly } from "@/lib/public-offer";
+import { CarpetPage } from "@/components/carpet-page";
 import { seoCopy } from "@/lib/seo-copy";
 import { businessDetails } from "@/lib/business";
 import { growthReady } from "@/lib/data";
@@ -35,6 +37,7 @@ import { clubStatus } from "@/lib/club-server";
 import { servicePricing } from "@/lib/service-pricing";
 export const dynamic = "force-dynamic";
 export default async function Home() {
+  if (carpetOnly) return <CarpetPage kind="home" />;
   const t = await getTranslator();
 
   const services = await getServices();

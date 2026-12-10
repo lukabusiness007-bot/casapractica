@@ -1,10 +1,11 @@
+import { carpetOnly, carpetPublicPaths } from "./public-offer";
 import { z } from "zod";
 import { services } from "./catalog";
 import { isPublishedService } from "./service-availability";
 import { splitLocale, locales } from "./i18n/routing";
 import { guideSlugs } from "./guide-routing";
 
-const publicPaths = new Set([
+const publicPaths = new Set<string>(carpetOnly ? carpetPublicPaths : [
   "/",
   "/usluge",
   "/ddd",
@@ -30,9 +31,12 @@ const publicPaths = new Set([
     .map((service) => `/usluge/${service.slug}`),
   ...guideSlugs.map((slug) => `/saveti/${slug}`),
 ]);
-export function publicLandingPath(pathname: string) {
+export function publicAnalyticsPath(pathname: string): string | null {
   const path = pathname.replace(/\/$/, "") || "/";
-  return publicPaths.has(splitLocale(path).path) ? path : "/";
+  return publicPaths.has(splitLocale(path).path) ? path : null;
+}
+export function publicLandingPath(pathname: string) {
+  return publicAnalyticsPath(pathname) ?? "/";
 }
 export const attributionSchema = z
   .object({

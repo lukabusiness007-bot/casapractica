@@ -1,3 +1,4 @@
+import { carpetOnly, carpetIndexPaths } from "@/lib/public-offer";
 import { guideSlugs } from "@/lib/guide-routing";
 import { collections } from "@/lib/growth";
 import type { MetadataRoute } from "next";
@@ -7,7 +8,7 @@ import { absoluteUrl, languageAlternates } from "@/lib/seo";
 export const dynamic = "force-dynamic";
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const services = await getServices();
-  const paths = [
+  const paths = carpetOnly ? [...carpetIndexPaths] : [
     "/",
     "/usluge",
     "/ddd",

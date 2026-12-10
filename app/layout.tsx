@@ -1,6 +1,9 @@
+import { carpetOnly } from "@/lib/public-offer";
+import { CarpetHeader, CarpetFooter } from "@/components/carpet-navigation";
+import "./carpet.css";
 import { businessDetails } from "@/lib/business";
 import { BusinessProvider } from "@/components/business-contact";
-import { dictionary } from "@/lib/i18n";
+import { dictionary, publicDictionary } from "@/lib/i18n";
 import { headers } from "next/headers";
 import { getLocale, getTranslator } from "@/lib/i18n/server";
 import { languageTags } from "@/lib/i18n/routing";
@@ -26,18 +29,20 @@ export default async function RootLayout({
 }) {
   const locale = await getLocale();
   const t = await getTranslator();
+  const path = (await headers()).get("x-site-path") || "/";
+  const privatePage = /^\/(nalog|admin|prijava|registracija|auth)(\/|$)/.test(path);
   return (
-    <html lang={languageTags[locale]} data-scroll-behavior="smooth">
+    <html lang={languageTags[locale]} dir={locale === "ar" ? "rtl" : "ltr"} data-scroll-behavior="smooth">
       <body>
-        <LocaleProvider locale={locale} messages={dictionary(locale)}>
+        <LocaleProvider locale={locale} messages={privatePage ? dictionary(locale) : publicDictionary(locale)}>
           <BusinessProvider value={businessDetails()}>
             <SmoothScroll />
             <a href="#main" className="skip-link">
               {t("Pređi na sadržaj")}
             </a>
-            <Header />
+            {carpetOnly ? <CarpetHeader /> : <Header />}
             <main id="main">{children}</main>
-            <Footer />
+            {carpetOnly ? <CarpetFooter /> : <Footer />}
             <AnalyticsConsent ready={await growthReady()} />
           </BusinessProvider>
         </LocaleProvider>

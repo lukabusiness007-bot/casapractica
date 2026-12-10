@@ -1,3 +1,4 @@
+import { isVisibleService } from "./public-offer";
 import { cache } from "react";
 import { publicService, services } from "./catalog";
 import type { Service } from "./catalog";
@@ -6,7 +7,7 @@ import { isPublishedService } from "./service-availability";
 export const getServices = cache(async (): Promise<Service[]> => {
   if (!configured())
     return services
-      .filter(isPublishedService)
+      .filter(service => isPublishedService(service) && isVisibleService(service))
       .sort((a, b) => a.sort_order - b.sort_order);
   const { data, error } = await db()
     .from("services")
@@ -16,7 +17,7 @@ export const getServices = cache(async (): Promise<Service[]> => {
   if (error)
     throw new Error("Usluge trenutno nisu dostupne. Pokušajte ponovo.");
   return (data || [])
-    .filter(isPublishedService)
+    .filter(service => isPublishedService(service) && isVisibleService(service))
     .map((service: Service) => publicService(service));
 });
 

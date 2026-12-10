@@ -12,18 +12,18 @@ import { businessDetails } from "../lib/business";
 import { publicPageMetadata } from "../lib/seo";
 import { guides } from "../lib/guides";
 import { seoCopy } from "../lib/seo-copy";
-import { locales } from "../lib/i18n/routing";
+import { legacyLocales as locales } from "../lib/i18n/routing";
 import { eventSchema } from "../lib/growth";
 
 test("source grouping strips query data, excludes private paths and distinguishes organic and paid", () => {
   const organic = classifyAttribution(
-    "https://www.casapractica.rs/en/paketi?email=private@example.com#person",
+    "https://www.casapractica.rs/en/usluge/pranje-tepiha?email=private@example.com#person",
     "https://www.google.rs/search?q=private",
   );
   assert.deepEqual(organic, {
     source: "google",
     medium: "organic",
-    landing_path: "/en/paketi",
+    landing_path: "/en/usluge/pranje-tepiha",
     locale: "en",
   });
   assert.equal(
@@ -153,7 +153,7 @@ test("analytics persists and sends nothing without consent and preserves the fir
         configurable: true,
         value: {
           location: {
-            href: "https://www.casapractica.rs/en/paketi?email=private@example.com",
+            href: "https://www.casapractica.rs/en/usluge/pranje-tepiha?email=private@example.com",
           },
         },
       },
@@ -181,7 +181,7 @@ test("analytics persists and sends nothing without consent and preserves the fir
     local.set("casa-analytics", "yes");
     window.location.href = "https://www.casapractica.rs/konsultacije";
     const first = client.analyticsAttribution();
-    assert.equal(first?.landing_path, "/en/paketi");
+    assert.equal(first?.landing_path, "/en/usluge/pranje-tepiha");
     client.track("lead_start", "consultation");
     assert.equal(sent, 1);
     assert.ok(!JSON.stringify([...session]).includes("private"));
@@ -217,7 +217,7 @@ test("contact placeholders never become live phone or email links, while real co
   assert.equal(contact.whatsappHref, "https://wa.me/381641234567");
 });
 
-test("guides have distinct localized titles, public canonicals and a path to the recurring offer", () => {
+test("archived guides keep their localized content but are excluded from public landing pages", () => {
   for (const locale of locales) {
     const entries = guides(locale);
     assert.equal(entries.length, 4);
@@ -236,7 +236,7 @@ test("guides have distinct localized titles, public canonicals and a path to the
         publicLandingPath(
           `${locale === "sr" ? "" : `/${locale}`}/saveti/${guide.slug}`,
         ),
-        `${locale === "sr" ? "" : `/${locale}`}/saveti/${guide.slug}`,
+        "/",
       );
     }
     assert.notEqual(
