@@ -1,5 +1,7 @@
 "use client";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { splitLocale } from "@/lib/i18n/routing";
 import { Menu, X, ArrowRight } from "lucide-react";
 import { Brand } from "./brand";
 import { LanguageSwitcher } from "./language-switcher";
@@ -9,8 +11,16 @@ import { useTranslation } from "./locale-provider";
 export function CarpetHeader() {
   const t = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
+  const home = splitLocale(usePathname()).path === "/";
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 48);
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    return () => window.removeEventListener("scroll", update);
+  }, [home]);
   return <>
-    <header className="carpet-header"><div className="carpet-container carpet-header-inner">
+    <header className={`carpet-header${home ? " carpet-header-on-home" : ""}${home && !scrolled ? " carpet-header-over-hero" : ""}`}><div className="carpet-container carpet-header-inner">
       <Link href="/" className="wordmark" aria-label={t("casa practica — početna")}><Brand /></Link>
       <nav className="carpet-desktop-nav" aria-label={t("Glavna navigacija")}>
         <Link href="/usluge/pranje-tepiha">{t("Pranje tepiha")}</Link>

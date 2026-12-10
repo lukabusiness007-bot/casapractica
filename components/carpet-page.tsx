@@ -28,6 +28,23 @@ async function CarpetPrices() {
   </section>;
 }
 
+async function CarpetHomeHero() {
+  const t = await getTranslator();
+  return <section className="casa-hero carpet-home-hero">
+    <Image className="casa-hero-poster" src="/images/services/pranje-tepiha.webp" alt={t("Tepih tokom dubinskog pranja")} fill sizes="100vw" preload />
+    <div className="hero-shade" />
+    <Link href="#kako-funkcionise" className="hero-news"><Truck size={16} aria-hidden="true" /><span>{t("Preuzimanje i vraćanje po dogovoru")}</span></Link>
+    <div className="casa-hero-copy">
+      <h1>{t("Pranje tepiha u Beogradu")}</h1>
+      <p>{t("Peremo tepihe u Beogradu, uz izbor postupka prema materijalu i stanju. Preuzimanje, vraćanje, cenu i termin dogovaramo pre početka pranja.")}</p>
+    </div>
+    <div className="casa-hero-bottom">
+      <Link className="hero-start" href="#zahtev"><span><Sparkles size={17} aria-hidden="true" />{t("Zakažite pranje")}</span><span className="hero-start-icon"><ArrowRight size={20} aria-hidden="true" /></span></Link>
+      <Link className="carpet-hero-price-link" href="#cenovnik">{t("Pogledajte cenovnik")}</Link>
+    </div>
+  </section>;
+}
+
 export async function CarpetPage({ kind }: { kind: "home" | "catalog" | "service" }) {
   const t = await getTranslator(); const locale = await getLocale(); const contact = carpetBusiness();
   const service = (await getServices()).find(item => item.slug === carpetServiceSlug);
@@ -52,9 +69,9 @@ export async function CarpetPage({ kind }: { kind: "home" | "catalog" | "service
       { "@type": "Service", "@id": `${absoluteUrl("/usluge/pranje-tepiha", locale)}#service`, name: t("Pranje tepiha"), serviceType: t("Pranje tepiha"), description, url: absoluteUrl("/usluge/pranje-tepiha", locale), image: `${siteUrl}/images/services/pranje-tepiha.webp`, areaServed: { "@type": "City", name: "Belgrade" }, provider: { "@id": `${siteUrl}/#organization` }, offers: washingPriceList[0].items.map(item => ({ "@type": "Offer", name: t(item.name), priceSpecification: { "@type": "UnitPriceSpecification", price: item.price! / 100, priceCurrency: "RSD", unitCode: "MTK", unitText: "m²" } })) },
       { "@type": "BreadcrumbList", itemListElement: [{ "@type": "ListItem", position: 1, name: t("Početna"), item: absoluteUrl("/", locale) }, ...(kind !== "home" ? [{ "@type": "ListItem", position: 2, name: t("Pranje tepiha"), item: url }] : [])] },
     ] }} />
-    <section className="carpet-hero carpet-container"><div className="carpet-hero-copy"><span className="carpet-eyebrow">{t("Servis za pranje tepiha")}</span><h1>{t(kind === "catalog" ? "Servis za pranje tepiha" : "Pranje tepiha u Beogradu")}</h1><p className="carpet-lead">{kind === "service" ? t("Navedite dimenzije, materijal i mrlje koje želite da procenimo. Tim potvrđuje odgovarajuće pranje, transport i konačnu ponudu.") : description}</p>
+    {kind === "home" ? <CarpetHomeHero /> : <section className="carpet-hero carpet-container"><div className="carpet-hero-copy"><span className="carpet-eyebrow">{t("Servis za pranje tepiha")}</span><h1>{t(kind === "catalog" ? "Servis za pranje tepiha" : "Pranje tepiha u Beogradu")}</h1><p className="carpet-lead">{kind === "service" ? t("Navedite dimenzije, materijal i mrlje koje želite da procenimo. Tim potvrđuje odgovarajuće pranje, transport i konačnu ponudu.") : description}</p>
       <div className="carpet-hero-actions"><Link className="carpet-button" href="#zahtev">{t("Zakažite pranje")}<ArrowRight size={18} aria-hidden="true" /></Link><Link className="carpet-text-link" href="#cenovnik">{t("Pogledajte cenovnik")}</Link></div><p className="carpet-hero-note"><Check size={16} aria-hidden="true" />{t("Preuzimanje i vraćanje po dogovoru")}</p>
-    </div><div className="carpet-hero-photo"><Image src="/images/services/pranje-tepiha.webp" alt={t("Tepih tokom dubinskog pranja")} width={900} height={600} sizes="(max-width: 760px) 100vw, 55vw" preload /><span>{t("Čist tepih. Prijatan dom.")}</span></div></section>
+    </div><div className="carpet-hero-photo"><Image src="/images/services/pranje-tepiha.webp" alt={t("Tepih tokom dubinskog pranja")} width={900} height={600} sizes="(max-width: 760px) 100vw, 55vw" preload /><span>{t("Čist tepih. Prijatan dom.")}</span></div></section>}
     <div className="carpet-container"><section className="carpet-section"><div className="carpet-section-heading"><span className="carpet-eyebrow">{t("Pranje tepiha")}</span><h2>{t("Pažljivo pranje prema vrsti tepiha")}</h2></div><div className="carpet-methods">{methods.map(({name,text,Icon}) => <article key={name}><Icon size={28} strokeWidth={1.5} aria-hidden="true" /><h3>{t(name)}</h3><p>{t(text)}</p></article>)}</div><p className="carpet-small">{t("Vrstu pranja potvrđujemo nakon procene materijala, boje i stanja tepiha.")}</p></section>
       <CarpetPrices />
       <section id="kako-funkcionise" className="carpet-section"><div className="carpet-section-heading"><h2>{t("Kako funkcioniše")}</h2></div><ol className="carpet-steps">{steps.map(([title,text],index) => <li key={title}><span aria-hidden="true">0{index+1}</span><h3>{t(title)}</h3><p>{t(text)}</p></li>)}</ol></section>
